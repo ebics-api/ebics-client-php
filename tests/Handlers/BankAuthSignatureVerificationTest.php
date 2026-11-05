@@ -299,7 +299,10 @@ class BankAuthSignatureVerificationTest extends AbstractEbicsTestCase
             $client->executeInitializationOrder(new HPB());
             self::fail('Expected downstream processing failure after skipped verification.');
         } catch (SignatureEbicsException $exception) {
-            self::fail('HPB response was verified against the stored bank keys instead of being exempted.');
+            // The spr.xml fixture carries no TransactionKey, so extraction fails
+            // after verification is (correctly) skipped for HPB.
+            self::assertStringContainsString('TransactionKey is missing', $exception->getMessage());
+            self::addToAssertionCount(1);
         } catch (\Throwable $exception) {
             // Expected: verification was skipped and processing continued
             // into the order data extraction.

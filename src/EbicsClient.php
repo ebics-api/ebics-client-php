@@ -776,7 +776,7 @@ final class EbicsClient implements EbicsClientInterface
 
         $request = call_user_func_array($requestClosure, [$segmentNumber, $isLastSegment]);
 
-        $segment = $this->retrieveDownloadSegment($request);
+        $segment = $this->retrieveDownloadSegment($request, true);
         $transaction->addSegment($segment);
 
         $lastSegment = $transaction->getLastSegment();
@@ -791,7 +791,7 @@ final class EbicsClient implements EbicsClientInterface
                 $isLastNextSegmentNumber
             );
 
-            $segment = $this->retrieveDownloadSegment($request);
+            $segment = $this->retrieveDownloadSegment($request, false);
             $transaction->addSegment($segment);
 
             $segment->setNumSegments($lastSegment->getNumSegments());
@@ -850,13 +850,16 @@ final class EbicsClient implements EbicsClientInterface
      * - Transaction key: For decrypting the order data (in first segment)
      *
      * @param Request $request The segment request with transaction ID and segment number
+     * @param bool $requireTransactionKey Whether a missing TransactionKey
+     *   should raise an exception (true for the first segment, false for
+     *   subsequent transfer-phase segments that omit it)
      *
      * @return DownloadSegment The retrieved segment with data
      *
      * @throws EbicsException If HTTP request fails
      * @throws EbicsResponseException If bank returns an error response
      */
-    private function retrieveDownloadSegment(Request $request): DownloadSegment
+    private function retrieveDownloadSegment(Request $request, bool $requireTransactionKey): DownloadSegment
     {
         $this->logger->debug('download_segment', [
             'url' => $this->bank->getUrl(),
@@ -867,7 +870,7 @@ final class EbicsClient implements EbicsClientInterface
         $this->verifyResponseAuthSignature($response);
         $this->checkH00XReturnCode($request, $response);
 
-        return $this->responseHandler->extractDownloadSegment($response);
+        return $this->responseHandler->extractDownloadSegment($response, $requireTransactionKey);
     }
 
     /**

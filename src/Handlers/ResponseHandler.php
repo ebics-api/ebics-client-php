@@ -130,6 +130,11 @@ abstract class ResponseHandler implements ResponseHandlerInterface
     public function extractInitializationSegment(Response $response, Keyring $keyring): InitializationSegment
     {
         $transactionKeyEncoded = $this->retrieveH00XTransactionKey($response);
+
+        if ($transactionKeyEncoded === null) {
+            throw new SignatureEbicsException('TransactionKey is missing in the EBICS response');
+        }
+
         $transactionKey = $this->base64Service->decode($transactionKeyEncoded);
         $orderDataEncrypted = $this->base64Service->decode($this->retrieveH00XOrderData($response));
 
@@ -149,12 +154,25 @@ abstract class ResponseHandler implements ResponseHandlerInterface
         return $segment;
     }
 
-    public function extractDownloadSegment(Response $response): DownloadSegment
+    public function extractDownloadSegment(Response $response, bool $requireTransactionKey = true): DownloadSegment
     {
         $transactionId = $this->retrieveH00XTransactionId($response);
         $transactionPhase = $this->retrieveH00XTransactionPhase($response);
         $transactionKeyEncoded = $this->retrieveH00XTransactionKey($response);
-        $transactionKey = $this->base64Service->decode($transactionKeyEncoded);
+
+        // TransactionKey is only present in the first segment of a download
+        // transaction; subsequent (transfer-phase) responses omit it and the
+        // caller copies the key from the first segment.
+        if ($transactionKeyEncoded === null) {
+            if ($requireTransactionKey) {
+                throw new SignatureEbicsException('TransactionKey is missing in the EBICS response');
+            }
+
+            $transactionKey = '';
+        } else {
+            $transactionKey = $this->base64Service->decode($transactionKeyEncoded);
+        }
+
         $numSegments = $this->retrieveH00XNumSegments($response);
         $segmentNumber = $this->retrieveH00XSegmentNumber($response);
         $orderDataEncrypted = $this->retrieveH00XOrderData($response);

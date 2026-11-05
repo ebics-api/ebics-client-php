@@ -205,10 +205,13 @@ interface ResponseHandlerInterface
      * download response. The order data remains encrypted at this stage.
      *
      * @param Response $response The HTTP response from the bank
+     * @param bool $requireTransactionKey Whether a missing TransactionKey
+     *   should raise an exception (true for the first segment of a download,
+     *   false for subsequent transfer-phase segments that omit it)
      *
      * @return DownloadSegment The download segment with encrypted order data
      */
-    public function extractDownloadSegment(Response $response): DownloadSegment;
+    public function extractDownloadSegment(Response $response, bool $requireTransactionKey = true): DownloadSegment;
 
     /**
      * Extract an UploadSegment from the request and response.

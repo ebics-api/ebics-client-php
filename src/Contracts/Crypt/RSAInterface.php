@@ -63,7 +63,7 @@ interface RSAInterface
      *
      * Returns true on success and false on failure (ie. an incorrect password was provided or the key was malformed)
      *
-     * @param string|array<mixed> $key
+     * @param mixed $key
      * @param false|int $type optional
      *
      * @return bool
