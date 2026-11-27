@@ -16,6 +16,7 @@ final class DownloadSegment extends Segment
     private ?int $segmentNumber;
     private ?int $numSegments;
     private string $orderData;
+    private ?bool $lastSegment = null;
 
     public function getTransactionId(): string
     {
@@ -67,6 +68,20 @@ final class DownloadSegment extends Segment
         $this->numSegments = $numSegments;
     }
 
+    /**
+     * Whether the response explicitly marked this segment as the last one.
+     * Null when the bank did not provide the lastSegment attribute.
+     */
+    public function isLastSegment(): ?bool
+    {
+        return $this->lastSegment;
+    }
+
+    public function setLastSegment(?bool $lastSegment): void
+    {
+        $this->lastSegment = $lastSegment;
+    }
+
     public function getOrderData(): string
     {
         return $this->orderData;
@@ -79,6 +94,13 @@ final class DownloadSegment extends Segment
 
     public function isLastSegmentNumber(): bool
     {
+        // NumSegments is optional in the EBICS response schema. The
+        // lastSegment attribute is required (H004/H005) and is the reliable
+        // signal when the total count is missing.
+        if (null !== $this->lastSegment) {
+            return $this->lastSegment;
+        }
+
         return empty($this->segmentNumber) || ($this->segmentNumber >= $this->numSegments);
     }
 
@@ -88,7 +110,7 @@ final class DownloadSegment extends Segment
             throw new \RuntimeException('There is a last segment');
         }
 
-        return $this->segmentNumber + 1;
+        return ($this->segmentNumber ?? 0) + 1;
     }
 
     public function isLastNextSegmentNumber(): bool
@@ -97,7 +119,13 @@ final class DownloadSegment extends Segment
             throw new \RuntimeException('There is a last segment');
         }
 
-        $nextSegment = $this->segmentNumber + 1;
+        // The total is unknown when the bank only sends the lastSegment flag.
+        // Never mark the next request as final in that case.
+        if (false === $this->lastSegment) {
+            return false;
+        }
+
+        $nextSegment = ($this->segmentNumber ?? 0) + 1;
 
         return $nextSegment >= $this->numSegments;
     }

@@ -111,10 +111,18 @@ final class AES implements AESInterface
      */
     public function unpad(string $text): string
     {
+        if ('' === $text) {
+            throw new LogicException('Length incorrect. No decrypted data to unpad.');
+        }
+
         $length = ord($text[strlen($text) - 1]);
 
         if (!$length || $length > $this->blockSize) {
-            throw new LogicException('Length incorrect.');
+            throw new LogicException(sprintf(
+                'Length incorrect. Invalid X.923 padding byte %d. The ciphertext may be truncated '
+                . '(incomplete multi-segment download) or decrypted with the wrong key.',
+                $length
+            ));
         }
 
         return substr($text, 0, -$length);

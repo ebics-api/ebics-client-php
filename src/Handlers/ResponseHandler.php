@@ -87,6 +87,28 @@ abstract class ResponseHandler implements ResponseHandlerInterface
         return DOMHelper::safeItemValueOrNull($this->queryH00XXpath($xml, '//header/mutable/SegmentNumber'));
     }
 
+    /**
+     * Read the lastSegment flag from the response.
+     *
+     * NumSegments is optional in the EBICS response schema, while the
+     * lastSegment attribute on SegmentNumber is the authoritative signal for
+     * whether more download segments follow.
+     */
+    public function retrieveH00XLastSegment(DOMDocument $xml): ?bool
+    {
+        $nodes = $this->queryH00XXpath($xml, '//header/mutable/SegmentNumber');
+        if (false === $nodes || 0 === $nodes->length) {
+            return null;
+        }
+
+        $element = $nodes->item(0);
+        if (!$element instanceof DOMElement || !$element->hasAttribute('lastSegment')) {
+            return null;
+        }
+
+        return in_array(strtolower(trim($element->getAttribute('lastSegment'))), ['true', '1'], true);
+    }
+
     public function retrieveH00XTransactionKey(DOMDocument $xml): ?string
     {
         return DOMHelper::safeItemValueOrNull(
@@ -181,8 +203,9 @@ abstract class ResponseHandler implements ResponseHandlerInterface
         $segment->setTransactionId($transactionId);
         $segment->setTransactionPhase($transactionPhase);
         $segment->setTransactionKey($transactionKey);
-        $segment->setNumSegments((int)$numSegments);
-        $segment->setSegmentNumber((int)$segmentNumber);
+        $segment->setNumSegments(null === $numSegments ? null : (int)$numSegments);
+        $segment->setSegmentNumber(null === $segmentNumber ? null : (int)$segmentNumber);
+        $segment->setLastSegment($this->retrieveH00XLastSegment($response));
         $segment->setOrderData($orderDataEncrypted);
 
         return $segment;
