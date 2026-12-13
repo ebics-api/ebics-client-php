@@ -59,7 +59,7 @@ final class Keyring
     /**
      * User Signature A Version.
      */
-    private string $userSignatureAVersion;
+    private string $userSignatureAVersion = '';
 
     public function __construct(string $version)
     {

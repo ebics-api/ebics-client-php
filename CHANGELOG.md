@@ -1,6 +1,26 @@
+## Unreleased
+
+* Initialize typed properties to defaults.
+* Add `UploadOrderResult::getOrderId()` method.
+* Validate missing `TransactionKey` in responses.
+* Use `lastSegment` when `NumSegments` missing.
+* Improve `AES::unpad()` error messages.
+
+## 3.2
+
+* Verify bank X002 response signatures.
+* Extract processor services for ZIP/AES/Base64.
+* Normalize PEM certificates before fingerprinting.
+* Secure nonce generation with `random_bytes()`.
+* Require certificate for 3.0 digest.
+* Validate AES cipher and IV.
+* Catch XML load errors.
+* Use `DecryptionException` for RSA failures.
+
 ## 3.1
 
 * Added Logger.
+* Add `curlOptions` client option.
 * Safety & Stability & Documentation improvements.
 
 ## 3.0

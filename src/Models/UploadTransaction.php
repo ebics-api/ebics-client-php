@@ -14,16 +14,21 @@ final class UploadTransaction extends Transaction implements UploadTransactionIn
 {
     public const CHUNK_SIZE = 1048576; // 1MB
 
-    private string $key;
-    private int $numSegments;
+    private string $key = '';
+    private int $numSegments = 0;
     /** @var TransferSegment[] */
-    private array $segments;
+    private array $segments = [];
     /**
      * @var string[]
      */
-    private array $orderData;
-    private string $digest;
+    private array $orderData = [];
+    private string $digest = '';
     private UploadSegment $initialization;
+
+    public function __construct()
+    {
+        $this->initialization = new UploadSegment();
+    }
 
     /**
      * @param string $key

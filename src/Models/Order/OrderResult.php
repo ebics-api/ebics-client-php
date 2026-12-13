@@ -10,7 +10,7 @@ namespace EbicsApi\Ebics\Models\Order;
  */
 abstract class OrderResult
 {
-    private string $data;
+    private string $data = '';
 
     public function setData(string $data): void
     {

@@ -36,4 +36,15 @@ final class UploadOrderResult extends OrderResult
     {
         return $this->dataDocument;
     }
+
+    /**
+     * Bank-assigned order id from the initialization segment, or '' when no
+     * transaction has been attached to this result yet.
+     */
+    public function getOrderId(): string
+    {
+        return isset($this->transaction)
+            ? $this->transaction->getInitialization()->getOrderId()
+            : '';
+    }
 }

@@ -10,9 +10,9 @@ namespace EbicsApi\Ebics\Models;
  */
 final class UploadSegment extends Segment
 {
-    private ?string $transactionId;
-    private ?string $transactionPhase;
-    private string $orderId;
+    private ?string $transactionId = null;
+    private ?string $transactionPhase = null;
+    private string $orderId = '';
 
     public function getTransactionId(): ?string
     {
