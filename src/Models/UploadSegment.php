@@ -12,7 +12,7 @@ final class UploadSegment extends Segment
 {
     private ?string $transactionId = null;
     private ?string $transactionPhase = null;
-    private string $orderId = '';
+    private string $orderId;
 
     public function getTransactionId(): ?string
     {

@@ -79,6 +79,10 @@ abstract class AbstractEbicsTestCase extends TestCase
     ): EbicsClientInterface {
         $credentials = $this->credentialsDataProvider($credentialsId);
 
+        if ($credentials['disabled']) {
+            $this->markTestSkipped(sprintf('Credentials %d are disabled.', $credentialsId));
+        }
+
         $bank = new Bank($credentials['hostId'], $credentials['hostURL']);
         $bank->setServerName(sprintf('Server %d', $credentialsId));
         $bank->setCountryCode($credentials['countryCode']);
@@ -276,7 +280,11 @@ abstract class AbstractEbicsTestCase extends TestCase
             throw new RuntimeException('Credentials missing');
         }
 
-        $credentialsEnc = json_decode(file_get_contents($path), true);
+        $contents = file_get_contents($path);
+        if (false === $contents) {
+            throw new RuntimeException('Credentials missing');
+        }
+        $credentialsEnc = json_decode($contents, true);
 
         return [
             'hostId' => $credentialsEnc['hostId'],
@@ -287,7 +295,46 @@ abstract class AbstractEbicsTestCase extends TestCase
             'userId' => $credentialsEnc['userId'],
             'aVersion' => $credentialsEnc['aVersion'],
             'password' => $credentialsEnc['password'],
+            'disabled' => self::isCredentialDisabled($credentialsId),
         ];
+    }
+
+    /**
+     * Determine whether credentials are disabled.
+     *
+     * Credentials can be disabled either by setting "disabled": true in the
+     * credentials JSON file or by listing their ids in the
+     * EBICS_DISABLED_CREDENTIALS environment variable (comma separated).
+     *
+     * @param int $credentialsId
+     *
+     * @return bool
+     */
+    public static function isCredentialDisabled(int $credentialsId): bool
+    {
+        $env = getenv('EBICS_DISABLED_CREDENTIALS');
+        if (is_string($env) && '' !== $env) {
+            $disabledIds = array_map('intval', explode(',', $env));
+            if (in_array($credentialsId, $disabledIds, true)) {
+                return true;
+            }
+        }
+
+        $path = sprintf('%s/_data/credentials/credentials_%d.json', __DIR__, $credentialsId);
+        if (!is_file($path)) {
+            return false;
+        }
+
+        $contents = file_get_contents($path);
+        if (false === $contents) {
+            return false;
+        }
+        $credentialsEnc = json_decode($contents, true);
+        if (!is_array($credentialsEnc)) {
+            return false;
+        }
+
+        return (bool)($credentialsEnc['disabled'] ?? false);
     }
 
     /**

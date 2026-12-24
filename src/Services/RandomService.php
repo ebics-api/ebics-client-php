@@ -81,7 +81,7 @@ final class RandomService
     {
         $now = new DateTime();
 
-        return substr($prefix . uniqid($now->format('YmdHisv')), 0, 35);
+        return substr($prefix . $now->format('YmdHisv') . bin2hex(random_bytes(4)), 0, 35);
     }
 
     /**

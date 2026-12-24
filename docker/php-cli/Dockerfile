@@ -1,4 +1,4 @@
-FROM php:8.5.12-cli
+FROM php:8.5.14-cli
 
 RUN apt-get update && apt-get install -y \
     libpq-dev \

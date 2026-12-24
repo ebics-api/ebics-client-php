@@ -3,6 +3,7 @@
 
 # Agents
 .agentbridge
+.agents
 
 # Composer
 composer.lock

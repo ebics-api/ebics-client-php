@@ -238,6 +238,10 @@ class EbicsClientV30Test extends AbstractEbicsTestCase
     #[CoversNothing]
     public function testH3K(int $credentialsId, array $codes): void
     {
+        if (self::isCredentialDisabled($credentialsId)) {
+            $this->markTestSkipped(sprintf('Credentials %d are disabled.', $credentialsId));
+        }
+
         if (false === isset($codes['H3K'])) {
             $this->markTestSkipped(sprintf('No H3K test for bank credential %d', $credentialsId));
         }

@@ -11,10 +11,10 @@ namespace EbicsApi\Ebics\Models;
 final class DownloadSegment extends Segment
 {
     private string $transactionId;
-    private ?string $transactionPhase;
+    private ?string $transactionPhase = null;
     private string $transactionKey;
-    private ?int $segmentNumber;
-    private ?int $numSegments;
+    private ?int $segmentNumber = null;
+    private ?int $numSegments = null;
     private string $orderData;
     private ?bool $lastSegment = null;
 

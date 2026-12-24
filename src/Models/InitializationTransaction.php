@@ -16,12 +16,12 @@ final class InitializationTransaction extends Transaction implements Initializat
 
     public function getKey(): string
     {
-        return $this->initializationSegment->getTransactionKey();
+        return $this->getInitializationSegment()->getTransactionKey();
     }
 
     public function getOrderData(): string
     {
-        return $this->initializationSegment->getOrderData();
+        return $this->getInitializationSegment()->getOrderData();
     }
 
     public function getInitializationSegment(): InitializationSegment

@@ -69,11 +69,11 @@ final class RequestContext
     private User $user;
     private Keyring $keyring;
     private DateTimeInterface $dateTime;
-    private ?DateTimeInterface $startDateTime;
-    private ?DateTimeInterface $endDateTime;
+    private ?DateTimeInterface $startDateTime = null;
+    private ?DateTimeInterface $endDateTime = null;
     private string $receiptCode;
-    private ?int $segmentNumber;
-    private ?bool $isLastSegment;
+    private ?int $segmentNumber = null;
+    private ?bool $isLastSegment = null;
     private string $transactionId;
     private string $transactionKey;
     private int $numSegments;

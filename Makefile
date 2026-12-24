@@ -28,6 +28,9 @@ check:
 	$(DC) exec php-cli-ebics-client-php ./vendor/bin/phpstan
 	$(DC) exec php-cli-ebics-client-php ./vendor/bin/phpunit
 
+coverage:
+	$(DC) exec -e XDEBUG_MODE=coverage php-cli-ebics-client-php ./vendor/bin/phpunit --coverage-text
+
 credentials-pack:
 	$(DC) exec php-cli-ebics-client-php zip -P $(pwd) -r ./tests/_data.zip ./tests/_data/
 

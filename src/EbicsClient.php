@@ -506,7 +506,7 @@ final class EbicsClient implements EbicsClientInterface
      * The bank processes segments sequentially and only considers the upload
      * complete when all segments (including the last segment marker) are received.
      *
-     * Large files are automatically chunked into segments of UploadTransaction::CHUNK_SIZE
+     * Large files are automatically chunked into segments of ChunkableData::CHUNK_SIZE
      * to comply with EBICS protocol size limitations.
      *
      * @param UploadTransaction $uploadTransaction The upload transaction with segments to transfer

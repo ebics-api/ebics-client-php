@@ -1,6 +1,7 @@
 ## Unreleased
 
 * Initialize typed properties to defaults.
+* Use cryptographically secure randomness for order IDs and unique IDs.
 * Add `UploadOrderResult::getOrderId()` method.
 * Validate missing `TransactionKey` in responses.
 * Use `lastSegment` when `NumSegments` missing.

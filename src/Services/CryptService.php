@@ -557,8 +557,8 @@ final class CryptService implements CryptServiceInterface
      */
     public function generateOrderId(): string
     {
-        $first = chr(rand(65, 90));
-        $num = rand(0, pow(36, 3) - 1);
+        $first = chr(random_int(65, 90));
+        $num = random_int(0, 36 ** 3 - 1);
         $suffix = strtoupper(base_convert((string)$num, 10, 36));
         $suffix = str_pad($suffix, 3, '0', STR_PAD_LEFT);
 
